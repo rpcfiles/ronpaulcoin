@@ -1,6 +1,7 @@
-# RonPaulCoin Core (v0.8.7.0)
+# RonPaulCoin (v0.8.7.0)
 
-[https://realtrueog.com](https://realtrueog.com)
+**GitHub:** [https://github.com/rpcfiles/ronpaulcoin](https://github.com/rpcfiles/ronpaulcoin)  
+**Live Node & Explorer:** [https://realtrueog.com](https://realtrueog.com)
 
 Copyright (c) 2009-2026 The Bitcoin Developers  
 Copyright (c) 2013-2014 The Original RonPaulCoin Developers (colinistheman, onaboat, Tranz, Dajackal)  
@@ -15,7 +16,7 @@ RonPaulCoin (RPC) is a scarce, decentralized peer-to-peer cryptocurrency launche
  - **Difficulty Adjustment:** Retargets every block using Kimoto Gravity Well (KGW) + Time Warp fix
  - **P2P Port:** `9027` | **RPC Port:** `9026`
 
-For live network infrastructure, DNS seeding, and active peer connectivity, see [https://realtrueog.com](https://realtrueog.com).
+For live network infrastructure, DNS seeding, and block explorer status, see [https://realtrueog.com](https://realtrueog.com). Source code and official releases are hosted at [https://github.com/rpcfiles/ronpaulcoin](https://github.com/rpcfiles/ronpaulcoin).
 
 ## What's New in v0.8.7.0 (Upgraded Legacy Release)
 
@@ -25,7 +26,7 @@ Version `0.8.7.0` is a comprehensive modernization of the classic `0.8.6.2` code
    - Removed all defunct 2013/2014 Litecoin DNS seeders (`litecointools.com`, `weminemnc.com`, etc.) and obsolete hardcoded Litecoin fallback IPs that previously wasted node sockets and bandwidth.
    - Configured `seed.realtrueog.com` and `realtrueog.com` (`23.94.111.150:9027`) as the primary DNS seeders and fallback node for instant out-of-the-box peer discovery.
 
-2. **Native 64-Bit Architecture & Modern C++17 / OpenSSL 1.1+ Support**
+2. **Native 64-Bit Architecture & Modern C++17 / OpenSSL 1.1+ / 3.0 Support**
    - Upgraded from legacy 32-bit (x86) to native 64-bit (`x86_64`), eliminating the 2 GB virtual memory ceiling and out-of-memory crashes during blockchain sync or reindexing.
    - Modernized `CBigNum` (`src/bignum.h`), Boost ASIO networking (`io_context`), and OpenSSL 1.1+/3.0 cryptographic routines while forcing explicit-curve DER `CPrivKey` encoding (`OPENSSL_EC_EXPLICIT_CURVE`) and linking against **Berkeley DB 4.8.30** (B-tree v9) for 100% native `wallet.dat` compatibility across `0.8.6.2`, `0.8.7.0`, and `v22`.
 
@@ -46,19 +47,20 @@ Version `0.8.7.0` is a comprehensive modernization of the classic `0.8.6.2` code
    - Added a configurable mempool transaction ceiling (`-maxmempooltx`, default `50,000` unconfirmed transactions) to protect node RAM from transaction flooding.
    - Implemented persistent IP ban storage (`banlist.dat`) so misbehaving or malicious peers remain banned across wallet and daemon restarts.
 
-7. **Zero-Config Daemon & Modern High-DPI Qt5 GUI (`src/bitcoinrpc.cpp`, `src/qt/`)**
+7. **Zero-Config Daemon & Modern Qt5 GUI (`src/bitcoinrpc.cpp`, `src/qt/`)**
    - `ronpaulcoind` now automatically generates a cryptographically random 32-byte Base58 `rpcpassword` in `ronpaulcoin.conf` on first launch if no configuration file exists.
-   - Upgraded the Qt GUI with high-DPI display scaling, updated 2026 copyright metadata, clean `v0.8.7.0` release versioning, and the new high-resolution `0.8.7` application icon.
+   - Updated the Qt5 GUI with live `Rescanning... X%` startup progress, updated 2026 copyright metadata, clean `v0.8.7.0` release versioning, and the new `0.8.7` application icon, splashscreen, and About artwork.
 
-## Quick Start & Node Connectivity
+## Quick Start & Upgrading from v0.8.6.2
 
-Both `ronpaulcoin-qt` and `ronpaulcoind` automatically connect to the live network out of the box. If you wish to manually specify peers in `ronpaulcoin.conf`:
+> **Upgrading from v0.8.6.2?** Close your old wallet completely (and back up `wallet.dat`), then delete `peers.dat` from your RonPaulCoin data directory so stale 2013 peers are cleared.  
+> Also remove any old `nodnsseed=1` or `connect=` workarounds from `ronpaulcoin.conf` before launching `v0.8.7.0` so built-in DNS seeding and peer discovery work automatically.
+
+Both `ronpaulcoin-qt` and `ronpaulcoind` automatically connect to the live network out of the box with no config file required. See [`ronpaulcoin.conf.example`](ronpaulcoin.conf.example) for optional settings such as:
 
 ```ini
-addnode=realtrueog.com:9027
-addnode=23.94.111.150:9027
-addnode=91.206.16.214:9027
-addnode=85.19.25.38:9027
+addnode=seed.realtrueog.com
+addnode=23.94.111.150
 ```
 
 ## License

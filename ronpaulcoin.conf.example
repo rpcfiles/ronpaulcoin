@@ -1,5 +1,5 @@
-# RonPaulCoin Core (v0.8.7.0) Sample Configuration File
-# =====================================================
+# RonPaulCoin (v0.8.7.0) Sample Configuration File
+# ================================================
 # NOTE: No ronpaulcoin.conf file is required to run RonPaulCoin v0.8.7.0!
 # Both ronpaulcoin-qt and ronpaulcoind connect to the live network and sync
 # automatically out of the box using built-in RonPaulCoin DNS seeds
@@ -18,9 +18,8 @@
 
 # Optional persistent peers (use addnode=, NOT connect=, so normal peer
 # discovery and inbound connections remain active):
-# addnode=realtrueog.com:9027
-# addnode=seed.realtrueog.com:9027
-# addnode=23.94.111.150:9027
+# addnode=seed.realtrueog.com
+# addnode=23.94.111.150
 
 # --- Performance & Database Cache ---
 # Default LevelDB cache is 256 MB for fast chain verification on modern systems.
@@ -35,5 +34,5 @@
 # server=1
 # rpcport=9026
 # rpcallowip=127.0.0.1
-# rpcuser=ronpaulcoinrpc
+# rpcuser=rpcuser_placeholder
 # rpcpassword=CHANGE_ME_TO_A_LONG_RANDOM_PASSWORD

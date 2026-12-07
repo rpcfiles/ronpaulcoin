@@ -1258,8 +1258,8 @@ Address: %4
     </message>
     <message>
         <location line="+25"/>
-        <source>RonPaulCoin Core</source>
-        <translation>RonPaulCoin Core</translation>
+        <source>RonPaulCoin</source>
+        <translation>RonPaulCoin</translation>
     </message>
     <message>
         <location line="+279"/>
