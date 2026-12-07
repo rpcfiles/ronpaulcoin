@@ -3462,6 +3462,18 @@ bool static ProcessMessage(CNode* pfrom, string strCommand, CDataStream& vRecv)
             vRecv >> pfrom->strSubVer;
             pfrom->cleanSubVer = SanitizeString(pfrom->strSubVer);
         }
+        // Reject Litecoin user-agents (inbound or outbound, any port) before recording height or sending verack
+        {
+            std::string strSubLower = pfrom->strSubVer;
+            for (size_t i = 0; i < strSubLower.size(); ++i)
+                strSubLower[i] = (char)tolower((unsigned char)strSubLower[i]);
+            if (strSubLower.find("litecoin") != std::string::npos)
+            {
+                printf("disconnecting Litecoin peer %s (%s)\n", pfrom->addr.ToString().c_str(), pfrom->cleanSubVer.c_str());
+                pfrom->fDisconnect = true;
+                return false;
+            }
+        }
         if (!vRecv.empty())
             vRecv >> pfrom->nStartingHeight;
         if (!vRecv.empty())
@@ -3584,6 +3596,10 @@ bool static ProcessMessage(CNode* pfrom, string strCommand, CDataStream& vRecv)
         BOOST_FOREACH(CAddress& addr, vAddr)
         {
             boost::this_thread::interruption_point();
+
+            // Ignore and refuse to store or relay mainnet Litecoin port 9333 gossip
+            if (!fTestNet && addr.GetPort() == 9333)
+                continue;
 
             if (addr.nTime <= 100000000 || addr.nTime > nNow + 10 * 60)
                 addr.nTime = nNow - 5 * 24 * 60 * 60;

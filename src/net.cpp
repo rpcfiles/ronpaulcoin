@@ -1435,6 +1435,10 @@ void ThreadOpenConnections()
             if (IsLimited(addr))
                 continue;
 
+            // Never dial mainnet Litecoin port 9333 (even if cached in an old peers.dat)
+            if (!fTestNet && addr.GetPort() == 9333)
+                continue;
+
             // only consider very recently tried nodes after 30 failed attempts
             if (nANow - addr.nLastTry < 600 && nTries < 30)
                 continue;
@@ -1531,6 +1535,8 @@ bool OpenNetworkConnection(const CAddress& addrConnect, CSemaphoreGrant *grantOu
     // Initiate outbound network connection
     //
     boost::this_thread::interruption_point();
+    if (!fTestNet && !strDest && addrConnect.GetPort() == 9333)
+        return false;
     if (!strDest)
         if (IsLocal(addrConnect) ||
             FindNode((CNetAddr)addrConnect) || CNode::IsBanned(addrConnect) ||

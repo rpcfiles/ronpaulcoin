@@ -314,6 +314,8 @@ bool CAddrMan::Add_(const CAddress &addr, const CNetAddr& source, int64 nTimePen
 {
     if (!addr.IsRoutable())
         return false;
+    if (!fTestNet && addr.GetPort() == 9333)
+        return false;
 
     bool fNew = false;
     int nId;

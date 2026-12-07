@@ -332,6 +332,9 @@ public:
 
     void PushAddress(const CAddress& addr)
     {
+        // Never relay mainnet Litecoin port 9333 addresses
+        if (!fTestNet && addr.GetPort() == 9333)
+            return;
         // Known checking here is only to save space from duplicates.
         // SendMessages will filter it again for knowns that were added
         // after addresses were pushed.
