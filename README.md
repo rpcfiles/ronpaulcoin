@@ -1,7 +1,7 @@
 # RonPaulCoin (v0.8.7.0)
 
 **GitHub:** [https://github.com/rpcfiles/ronpaulcoin](https://github.com/rpcfiles/ronpaulcoin)  
-**Live Node & Explorer:** [https://realtrueog.com](https://realtrueog.com)
+**Live Node & Network Telemetry:** [https://realtrueog.com](https://realtrueog.com)
 
 Copyright (c) 2009-2014 The Bitcoin developers  
 Copyright (c) 2013-2014 The RonPaulCoin developers (colinistheman, onaboat, Tranz, Dajackal)  
@@ -16,7 +16,7 @@ RonPaulCoin (RPC) is a scarce, decentralized peer-to-peer cryptocurrency launche
  - **Difficulty Adjustment:** Retargets every block using Kimoto Gravity Well (KGW) + Time Warp fix
  - **P2P Port:** `9027` | **RPC Port:** `9026`
 
-For live network infrastructure, DNS seeding, and block explorer status, see [https://realtrueog.com](https://realtrueog.com). Source code and official releases are hosted at [https://github.com/rpcfiles/ronpaulcoin](https://github.com/rpcfiles/ronpaulcoin).
+For live network infrastructure, DNS seeding, and network telemetry, see [https://realtrueog.com](https://realtrueog.com). Source code and official releases are hosted at [https://github.com/rpcfiles/ronpaulcoin](https://github.com/rpcfiles/ronpaulcoin).
 
 ## What's New in v0.8.7.0
 
