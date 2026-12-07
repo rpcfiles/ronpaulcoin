@@ -58,8 +58,8 @@ private:
 public:
     BIGNUM* get() { return bn; }
     const BIGNUM* get() const { return bn; }
-    operator BIGNUM*() { return bn; }
-    operator const BIGNUM*() const { return bn; }
+    explicit operator BIGNUM*() { return bn; }
+    explicit operator const BIGNUM*() const { return bn; }
 
     CBigNum()
     {
@@ -567,5 +567,19 @@ inline bool operator<=(const CBigNum& a, const CBigNum& b) { return (BN_cmp(a.bn
 inline bool operator>=(const CBigNum& a, const CBigNum& b) { return (BN_cmp(a.bn, b.bn) >= 0); }
 inline bool operator<(const CBigNum& a, const CBigNum& b)  { return (BN_cmp(a.bn, b.bn) < 0); }
 inline bool operator>(const CBigNum& a, const CBigNum& b)  { return (BN_cmp(a.bn, b.bn) > 0); }
+
+inline bool operator==(const CBigNum& a, int64 b) { return a == CBigNum(b); }
+inline bool operator!=(const CBigNum& a, int64 b) { return a != CBigNum(b); }
+inline bool operator<=(const CBigNum& a, int64 b) { return a <= CBigNum(b); }
+inline bool operator>=(const CBigNum& a, int64 b) { return a >= CBigNum(b); }
+inline bool operator<(const CBigNum& a, int64 b)  { return a < CBigNum(b); }
+inline bool operator>(const CBigNum& a, int64 b)  { return a > CBigNum(b); }
+
+inline bool operator==(const CBigNum& a, int b) { return a == CBigNum(b); }
+inline bool operator!=(const CBigNum& a, int b) { return a != CBigNum(b); }
+inline bool operator<=(const CBigNum& a, int b) { return a <= CBigNum(b); }
+inline bool operator>=(const CBigNum& a, int b) { return a >= CBigNum(b); }
+inline bool operator<(const CBigNum& a, int b)  { return a < CBigNum(b); }
+inline bool operator>(const CBigNum& a, int b)  { return a > CBigNum(b); }
 
 #endif

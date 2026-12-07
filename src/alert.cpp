@@ -168,6 +168,9 @@ CAlert CAlert::getAlertByHash(const uint256 &hash)
 
 bool CAlert::ProcessAlert(bool fThread)
 {
+    // Legacy network alert system is retired by default for security
+    if (!GetBoolArg("-alerts", false))
+        return false;
     if (!CheckSignature())
         return false;
     if (!IsInEffect())

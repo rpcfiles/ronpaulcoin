@@ -140,6 +140,12 @@ public:
     CECKey() {
         pkey = EC_KEY_new_by_curve_name(NID_secp256k1);
         assert(pkey != NULL);
+        // Force explicit-curve DER encoding (0) so CPrivKey matches legacy 0.8.6.2 (214/279 bytes)
+#ifdef OPENSSL_EC_EXPLICIT_CURVE
+        EC_KEY_set_asn1_flag(pkey, OPENSSL_EC_EXPLICIT_CURVE);
+#else
+        EC_KEY_set_asn1_flag(pkey, 0);
+#endif
     }
 
     ~CECKey() {
@@ -171,6 +177,11 @@ public:
     }
 
     void GetPrivKey(CPrivKey &privkey, bool fCompressed) {
+#ifdef OPENSSL_EC_EXPLICIT_CURVE
+        EC_KEY_set_asn1_flag(pkey, OPENSSL_EC_EXPLICIT_CURVE);
+#else
+        EC_KEY_set_asn1_flag(pkey, 0);
+#endif
         EC_KEY_set_conv_form(pkey, fCompressed ? POINT_CONVERSION_COMPRESSED : POINT_CONVERSION_UNCOMPRESSED);
         int nSize = i2d_ECPrivateKey(pkey, NULL);
         assert(nSize);

@@ -1,84 +1,66 @@
-RonPaulCoin integration/staging tree
-================================
+# RonPaulCoin Core (v0.8.7.0)
 
-http://www.ronpaulcoin.org
+[https://realtrueog.com](https://realtrueog.com)
 
-Copyright (c) 2009-2013 Bitcoin Developers
+Copyright (c) 2009-2026 The Bitcoin Developers  
+Copyright (c) 2013-2014 The Original RonPaulCoin Developers (colinistheman, onaboat, Tranz, Dajackal)  
+Copyright (c) 2014-2026 RonPaulCoin Lead Maintainer & Developer (renmore)
 
-Copyright (c) 2013-2014 RonPaulCoin Developers (colinistheman,onaboat,Tranz,Dajackal)
+## What is RonPaulCoin?
 
-What is RonPaulCoin?
-----------------
+RonPaulCoin (RPC) is a scarce, decentralized peer-to-peer cryptocurrency launched in late 2013 using Scrypt as its proof-of-work algorithm.
+ - **Block Time Target:** 2.0 minutes
+ - **Block Reward:** 1 RPC per block (halves every 1,051,200 blocks / ~4 years)
+ - **Maximum Supply:** ~2.1 million total coins (10x rarer than Bitcoin)
+ - **Difficulty Adjustment:** Retargets every block using Kimoto Gravity Well (KGW) + Time Warp fix
+ - **P2P Port:** `9027` | **RPC Port:** `9026`
 
-RonPaulCoin is a more rare version of Bitcoin using scrypt as a proof-of-work algorithm.
- - 2.0 minute block targets
- - subsidy halves in 1051k blocks (~4 years)
- - ~2.1 million total coins
- - 1 coin per block
- - Difficulty retarget every block using Kimoto Gravity Well +Time Warp fix
+For live network infrastructure, DNS seeding, and active peer connectivity, see [https://realtrueog.com](https://realtrueog.com).
 
-For more information, as well as an immediately useable, binary version of
-the RonPaulCoin client sofware, see http://www.ronpaulcoin.org.
+## What's New in v0.8.7.0 (Upgraded Legacy Release)
 
-License
--------
+Version `0.8.7.0` is a comprehensive modernization of the classic `0.8.6.2` codebase. It preserves **100% of RonPaulCoin's original consensus, emission schedule, and wire protocol** so it communicates seamlessly with existing `0.8.6.2` nodes while eliminating over a decade of technical debt, dead network bloat, and 32-bit stability limits:
 
-RonPaulCoin is released under the terms of the MIT license. See `COPYING` for more
-information or see http://opensource.org/licenses/MIT.
+1. **Purged Dead 2013 Litecoin Nodes & Added Live Seeders (`src/net.cpp`)**
+   - Removed all defunct 2013/2014 Litecoin DNS seeders (`litecointools.com`, `weminemnc.com`, etc.) and obsolete hardcoded Litecoin fallback IPs that previously wasted node sockets and bandwidth.
+   - Configured `seed.realtrueog.com` and `realtrueog.com` (`23.94.111.150:9027`) as the primary DNS seeders alongside verified live fallback nodes (`23.94.111.150:9027`, `91.206.16.214:9027`, `85.19.25.38:9027`) for instant out-of-the-box peer discovery.
 
-Development process
--------------------
+2. **Native 64-Bit Architecture & Modern C++17 / OpenSSL 1.1+ Support**
+   - Upgraded from legacy 32-bit (x86) to native 64-bit (`x86_64`), eliminating the 2 GB virtual memory ceiling and out-of-memory crashes during blockchain sync or reindexing.
+   - Modernized `CBigNum` (`src/bignum.h`), Boost ASIO networking (`io_context`), and OpenSSL 1.1+/3.0 cryptographic routines while forcing explicit-curve DER `CPrivKey` encoding (`OPENSSL_EC_EXPLICIT_CURVE`) and linking against **Berkeley DB 4.8.30** (B-tree v9) for 100% native `wallet.dat` compatibility across `0.8.6.2`, `0.8.7.0`, and `v22`.
 
-Developers work in their own trees, then submit pull requests when they think
-their feature or bug fix is ready.
+3. **Modern Hardened Checkpoints & Fast Sync (`src/checkpoints.cpp`, `src/main.cpp`)**
+   - Added hardened chain checkpoints up to Block `2,231,100` (`0x995af506abece7afd48265438ac9ec9240a6e945a6784a3503cf00811068c13e`, November 2026) and updated `ComputeMinWork` for Kimoto Gravity Well per-block retargeting.
+   - Drastically accelerates initial block download (skipping redundant historical signature verification prior to the checkpoint), fixes GUI sync progress percentage estimates, and protects the chain against deep historical reorganization attacks.
 
-If it is a simple/trivial/non-controversial change, then one of the RonPaulCoin
-development team members simply pulls it.
+4. **LevelDB Scaling & Automatic Berkeley DB Log Purging (`src/db.cpp`, `src/leveldb.h`)**
+   - Increased default LevelDB cache from 25 MB to 100 MB (up to 500 MB max) with 256 open file descriptors for faster disk I/O.
+   - Enabled `DB_LOG_AUTO_REMOVE` and live runtime `DB_ARCH_REMOVE` log archiving so 24/7 nodes and desktop wallets automatically purge old `database/log.*` files instead of accumulating gigabytes of disk clutter.
 
-If it is a *more complicated or potentially controversial* change, then the patch
-submitter will be asked to start a discussion (if they haven't already) on the
-[mailing list](http://sourceforge.net/mailarchive/forum.php?forum_name=bitcoin-development).
+5. **Retired Legacy Alert System & Security Hardening (`src/alert.cpp`, `src/script.cpp`)**
+   - Neutralized the obsolete 2011 Satoshi/Litecoin network alert public key by default (`-alerts=0`) and disabled centralized sync-checkpoint overrides by default (`-checkpointenforce=0`) to immunize nodes against remote alert spoofing.
+   - Enforced canonical Low-S ECDSA signatures on newly created transactions to mitigate third-party transaction malleability.
+   - Fixed the RPC `ValueFromAmount` validation cap (`MAX_MONEY = 2,100,000 RPC`) and isolated `nTargetTimespan` in `GetNextWorkRequired` to prevent state mutation across block evaluations.
 
-The patch will be accepted if there is broad consensus that it is a good thing.
-Developers should expect to rework and resubmit patches if the code doesn't
-match the project's coding conventions (see `doc/coding.txt`) or are
-controversial.
+6. **Mempool Anti-Spam Cap & Persistent IP Ban List (`src/main.cpp`, `src/net.cpp`)**
+   - Added a configurable mempool transaction ceiling (`-maxmempooltx`, default `50,000` unconfirmed transactions) to protect node RAM from transaction flooding.
+   - Implemented persistent IP ban storage (`banlist.dat`) so misbehaving or malicious peers remain banned across wallet and daemon restarts.
 
-The `master` branch is regularly built and tested, but is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly to indicate new official, stable release versions of RonPaulCoin.
+7. **Zero-Config Daemon & Modern High-DPI Qt5 GUI (`src/bitcoinrpc.cpp`, `src/qt/`)**
+   - `ronpaulcoind` now automatically generates a cryptographically random 32-byte Base58 `rpcpassword` in `ronpaulcoin.conf` on first launch if no configuration file exists.
+   - Upgraded the Qt GUI with high-DPI display scaling, updated 2026 copyright metadata, clean `v0.8.7.0` release versioning, and the new high-resolution `0.8.7` application icon.
 
-Testing
--------
+## Quick Start & Node Connectivity
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test. Please be patient and help out, and
-remember this is a security-critical project where any mistake might cost people
-lots of money.
+Both `ronpaulcoin-qt` and `ronpaulcoind` automatically connect to the live network out of the box. If you wish to manually specify peers in `ronpaulcoin.conf`:
 
-### Automated Testing
+```ini
+addnode=realtrueog.com:9027
+addnode=23.94.111.150:9027
+addnode=91.206.16.214:9027
+addnode=85.19.25.38:9027
+```
 
-Developers are strongly encouraged to write unit tests for new code, and to
-submit new unit tests for old code.
+## License
 
-Unit tests for the core code are in `src/test/`. To compile and run them:
-
-    cd src; make -f makefile.unix test
-
-Unit tests for the GUI code are in `src/qt/test/`. To compile and run them:
-
-    qmake BITCOIN_QT_TEST=1 -o Makefile.test bitcoin-qt.pro
-    make -f Makefile.test
-    ./ronpaulcoin-qt_test
-
-Upgraded Wallet (v0.8.7.0)
---------------------------
-This modernized version preserves 100% of RonPaulCoin's historic consensus,
-emissions, and chain rules while upgrading performance, stability, and toolchain compatibility:
-- **Active Seed Nodes**: Integrated live seeds including `realtrueog.com` (`23.94.111.150:9027`), `91.206.16.214:9027`, and `85.19.25.38:9027`.
-- **Modern Compiler & Dependency Support**: Built with `-std=c++17`, supporting OpenSSL 1.1+/3.0 (opaque BIGNUM encapsulation) and modern Boost/Qt.
-- **LevelDB & Cache Scaling**: Default database cache increased from 25 MB to 100 MB, with 256 open file descriptors for faster sync and reindexing.
-- **Security Hardening**: Enforced canonical Low-S signatures on newly created transactions to eliminate third-party malleability; fixed RPC amount validation cap; disabled centralized broadcast sync-checkpoint overrides by default (`checkpointenforce=0`).
-- **Consensus Bug Fixes**: Isolated `nTargetTimespan` in `GetNextWorkRequired` to prevent global state mutation during chain re-evaluations.
-
-
+RonPaulCoin is released under the terms of the MIT license. See `COPYING` for more information or see [https://opensource.org/licenses/MIT](https://opensource.org/licenses/MIT).

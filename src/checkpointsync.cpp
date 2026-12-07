@@ -219,8 +219,9 @@ bool CheckSyncCheckpoint(const uint256& hashBlock, const CBlockIndex* pindexPrev
     int nHeight = pindexPrev->nHeight + 1;
 
     LOCK(cs_hashSyncCheckpoint);
-    // sync-checkpoint should always be accepted block
-    assert(mapBlockIndex.count(hashSyncCheckpoint));
+    // If no sync-checkpoint is set or indexed, do not restrict blocks
+    if (hashSyncCheckpoint == 0 || !mapBlockIndex.count(hashSyncCheckpoint))
+        return true;
     const CBlockIndex* pindexSync = mapBlockIndex[hashSyncCheckpoint];
 
     if (nHeight > pindexSync->nHeight)
@@ -364,8 +365,9 @@ bool SendSyncCheckpoint(uint256 hashCheckpoint)
 bool IsMatureSyncCheckpoint()
 {
     LOCK(cs_hashSyncCheckpoint);
-    // sync-checkpoint should always be accepted block
-    assert(mapBlockIndex.count(hashSyncCheckpoint));
+    // If no sync-checkpoint is set or indexed, do not restrict blocks
+    if (hashSyncCheckpoint == 0 || !mapBlockIndex.count(hashSyncCheckpoint))
+        return true;
     const CBlockIndex* pindexSync = mapBlockIndex[hashSyncCheckpoint];
     return (nBestHeight >= pindexSync->nHeight + COINBASE_MATURITY);
 }
@@ -374,8 +376,9 @@ bool IsMatureSyncCheckpoint()
 bool IsSyncCheckpointTooOld(unsigned int nSeconds)
 {
     LOCK(cs_hashSyncCheckpoint);
-    // sync-checkpoint should always be accepted block
-    assert(mapBlockIndex.count(hashSyncCheckpoint));
+    // If no sync-checkpoint is set or indexed, do not restrict blocks
+    if (hashSyncCheckpoint == 0 || !mapBlockIndex.count(hashSyncCheckpoint))
+        return true;
     const CBlockIndex* pindexSync = mapBlockIndex[hashSyncCheckpoint];
     return (pindexSync->GetBlockTime() + nSeconds < GetAdjustedTime());
 }

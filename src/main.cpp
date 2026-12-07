@@ -674,6 +674,8 @@ bool CTxMemPool::accept(CValidationState &state, CTransaction &tx, bool fCheckIn
         LOCK(cs);
         if (mapTx.count(hash))
             return false;
+        if (fLimitFree && mapTx.size() >= (size_t)GetArg("-maxmempooltx", 50000))
+            return error("CTxMemPool::accept() : mempool full (%u txs)", (unsigned int)mapTx.size());
     }
 
     // Check for conflicts with in-memory transactions
@@ -1093,8 +1095,8 @@ unsigned int ComputeMinWork(unsigned int nBase, int64 nTime)
     {
         // Maximum 400% adjustment...
         bnResult *= 4;
-        // ... in best-case exactly 4-times-normal target time
-        nTime -= nTargetTimespan*4;
+        // ... in best-case per-block Kimoto Gravity Well window
+        nTime -= nTargetSpacing*4;
     }
     if (bnResult > bnProofOfWorkLimit)
         bnResult = bnProofOfWorkLimit;
@@ -2400,7 +2402,7 @@ bool ProcessBlock(CValidationState &state, CNode* pfrom, CBlock* pblock, CDiskBl
     {
         // Extra checks to prevent "fill up memory by spamming with bogus blocks"
         int64 deltaTime = pblock->GetBlockTime() - pcheckpoint->nTime;
-        if (deltaTime < 0)
+        if (deltaTime < -7200)
         {
             if(pfrom) pfrom->Misbehaving(100);
             return state.DoS(100, error("ProcessBlock() : block with timestamp before last checkpoint"));
@@ -2641,7 +2643,7 @@ bool AbortNode(const std::string &strMessage) {
 
 bool CheckDiskSpace(uint64 nAdditionalBytes)
 {
-    uint64 nFreeBytesAvailable = filesystem::space(GetDataDir()).available;
+    uint64 nFreeBytesAvailable = boost::filesystem::space(GetDataDir()).available;
 
     // Check for nMinDiskSpace bytes (currently 50MB)
     if (nFreeBytesAvailable < nMinDiskSpace + nAdditionalBytes)
@@ -2738,7 +2740,10 @@ bool static LoadBlockIndexDB()
 
     // ppcoin: load hashSyncCheckpoint
     if (!pblocktree->ReadSyncCheckpoint(hashSyncCheckpoint))
-        printf("LoadBlockIndexDB(): synchronized checkpoint not read\n");
+    {
+        printf("LoadBlockIndexDB(): synchronized checkpoint not read, resetting to genesis\n");
+        hashSyncCheckpoint = hashGenesisBlock;
+    }
     else
         printf("LoadBlockIndexDB(): synchronized checkpoint %s\n", hashSyncCheckpoint.ToString().c_str());
 

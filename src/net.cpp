@@ -561,6 +561,57 @@ void CNode::ClearBanned()
     setBanned.clear();
 }
 
+void CNode::DumpBanlist()
+{
+    boost::filesystem::path pathBan = GetDataDir() / "banlist.dat";
+    FILE* file = fopen(pathBan.string().c_str(), "wb");
+    if (!file)
+        return;
+    CAutoFile fileout(file, SER_DISK, CLIENT_VERSION);
+    {
+        LOCK(cs_setBanned);
+        for (std::map<CNetAddr, int64>::iterator it = setBanned.begin(); it != setBanned.end();)
+        {
+            if (GetTime() >= it->second)
+                setBanned.erase(it++);
+            else
+                ++it;
+        }
+        fileout << FLATDATA(pchMessageStart);
+        fileout << setBanned;
+    }
+    FileCommit(fileout);
+    fileout.fclose();
+}
+
+void CNode::LoadBanlist()
+{
+    boost::filesystem::path pathBan = GetDataDir() / "banlist.dat";
+    FILE* file = fopen(pathBan.string().c_str(), "rb");
+    if (!file)
+        return;
+    CAutoFile filein(file, SER_DISK, CLIENT_VERSION);
+    try {
+        unsigned char pchMsgTmp[4];
+        filein >> FLATDATA(pchMsgTmp);
+        if (memcmp(pchMsgTmp, pchMessageStart, sizeof(pchMsgTmp)) == 0)
+        {
+            LOCK(cs_setBanned);
+            filein >> setBanned;
+            for (std::map<CNetAddr, int64>::iterator it = setBanned.begin(); it != setBanned.end();)
+            {
+                if (GetTime() >= it->second)
+                    setBanned.erase(it++);
+                else
+                    ++it;
+            }
+            printf("Loaded %u banned addresses from banlist.dat\n", (unsigned int)setBanned.size());
+        }
+    } catch (std::exception &e) {
+    }
+    filein.fclose();
+}
+
 bool CNode::IsBanned(CNetAddr ip)
 {
     bool fResult = false;
@@ -595,6 +646,7 @@ bool CNode::Misbehaving(int howmuch)
             if (setBanned[addr] < banTime)
                 setBanned[addr] = banTime;
         }
+        DumpBanlist();
         CloseSocketDisconnect();
         return true;
     } else
@@ -1079,20 +1131,26 @@ void ThreadMapPort()
     struct UPNPDev * devlist = 0;
     char lanaddr[64];
 
-#ifndef UPNPDISCOVER_SUCCESS
+    int error = 0;
+#if MINIUPNPC_API_VERSION >= 14
+    devlist = upnpDiscover(2000, multicastif, minissdpdpath, 0, 0, 2, &error);
+#elif MINIUPNPC_API_VERSION >= 8 || defined(UPNPDISCOVER_SUCCESS)
+    devlist = upnpDiscover(2000, multicastif, minissdpdpath, 0, 0, &error);
+#else
     /* miniupnpc 1.5 */
     devlist = upnpDiscover(2000, multicastif, minissdpdpath, 0);
-#else
-    /* miniupnpc 1.6 */
-    int error = 0;
-    devlist = upnpDiscover(2000, multicastif, minissdpdpath, 0, 0, &error);
 #endif
 
     struct UPNPUrls urls;
     struct IGDdatas data;
     int r;
 
+#if MINIUPNPC_API_VERSION >= 18
+    char wanaddr[64];
+    r = UPNP_GetValidIGD(devlist, &urls, &data, lanaddr, sizeof(lanaddr), wanaddr, sizeof(wanaddr));
+#else
     r = UPNP_GetValidIGD(devlist, &urls, &data, lanaddr, sizeof(lanaddr));
+#endif
     if (r == 1)
     {
         if (fDiscover) {
@@ -1192,6 +1250,7 @@ void MapPort(bool)
 // The first name is used as information source for addrman.
 // The second name should resolve to a list of seed addresses.
 static const char *strMainNetDNSSeed[][2] = {
+    {"seed.realtrueog.com", "seed.realtrueog.com"},
     {"realtrueog.com", "realtrueog.com"},
     {NULL, NULL}
 };
@@ -1262,6 +1321,7 @@ void DumpAddresses()
 
     CAddrDB adb;
     adb.Write(addrman);
+    CNode::DumpBanlist();
 
     printf("Flushed %d addresses to peers.dat  %"PRI64d"ms\n",
            addrman.size(), GetTimeMillis() - nStart);
@@ -1317,7 +1377,7 @@ void ThreadOpenConnections()
         CSemaphoreGrant grant(*semOutbound);
         boost::this_thread::interruption_point();
 
-        // Add seed nodes if IRC isn't working
+        // Add fallback seed nodes if addrman is empty
         if (addrman.size()==0 && (GetTime() - nStart > 60) && !fTestNet)
         {
             std::vector<CAddress> vAdd;

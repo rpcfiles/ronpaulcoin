@@ -24,6 +24,11 @@
 #include <QFileDialog>
 #include <QDesktopServices>
 #include <QThread>
+#if QT_VERSION >= 0x060000
+#include <QRegularExpression>
+#else
+#include <QRegExp>
+#endif
 
 #include <boost/filesystem.hpp>
 #include <boost/filesystem/fstream.hpp>
@@ -50,12 +55,20 @@ namespace GUIUtil {
 
 QString dateTimeStr(const QDateTime &date)
 {
+#if QT_VERSION < 0x060000
     return date.date().toString(Qt::SystemLocaleShortDate) + QString(" ") + date.toString("hh:mm");
+#else
+    return QLocale::system().toString(date.date(), QLocale::ShortFormat) + QString(" ") + date.toString("hh:mm");
+#endif
 }
 
 QString dateTimeStr(qint64 nTime)
 {
+#if QT_VERSION < 0x050800
     return dateTimeStr(QDateTime::fromTime_t((qint32)nTime));
+#else
+    return dateTimeStr(QDateTime::fromSecsSinceEpoch(nTime));
+#endif
 }
 
 QFont bitcoinAddressFont()
@@ -209,12 +222,22 @@ QString getSaveFileName(QWidget *parent, const QString &caption,
     QString result = QFileDialog::getSaveFileName(parent, caption, myDir, filter, &selectedFilter);
 
     /* Extract first suffix from filter pattern "Description (*.foo)" or "Description (*.foo *.bar ...) */
+#if QT_VERSION < 0x060000
     QRegExp filter_re(".* \\(\\*\\.(.*)[ \\)]");
     QString selectedSuffix;
     if(filter_re.exactMatch(selectedFilter))
     {
         selectedSuffix = filter_re.cap(1);
     }
+#else
+    QRegularExpression filter_re(QStringLiteral(".* \\(\\*\\.(.*)[ \\)]"));
+    QString selectedSuffix;
+    QRegularExpressionMatch match = filter_re.match(selectedFilter);
+    if(match.hasMatch())
+    {
+        selectedSuffix = match.captured(1);
+    }
+#endif
 
     /* Add suffix if needed */
     QFileInfo info(result);

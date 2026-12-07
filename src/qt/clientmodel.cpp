@@ -12,6 +12,8 @@
 
 #include <QDateTime>
 #include <QTimer>
+#include <boost/bind/placeholders.hpp>
+using namespace boost::placeholders;
 
 static const int64 nClientStartupTime = GetTime();
 
@@ -52,12 +54,21 @@ int ClientModel::getNumBlocksAtStartup()
 
 QDateTime ClientModel::getLastBlockDate() const
 {
+#if QT_VERSION < 0x050800
     if (pindexBest)
         return QDateTime::fromTime_t(pindexBest->GetBlockTime());
     else if(!isTestNet())
-        return QDateTime::fromTime_t(1231006505); // Genesis block's time
+        return QDateTime::fromTime_t(1387835382); // RonPaulCoin genesis block's time
     else
-        return QDateTime::fromTime_t(1296688602); // Genesis block's time (testnet)
+        return QDateTime::fromTime_t(1389749325); // RonPaulCoin genesis block's time (testnet)
+#else
+    if (pindexBest)
+        return QDateTime::fromSecsSinceEpoch(pindexBest->GetBlockTime());
+    else if(!isTestNet())
+        return QDateTime::fromSecsSinceEpoch(1387835382); // RonPaulCoin genesis block's time
+    else
+        return QDateTime::fromSecsSinceEpoch(1389749325); // RonPaulCoin genesis block's time (testnet)
+#endif
 }
 
 double ClientModel::getVerificationProgress() const
@@ -167,7 +178,11 @@ QString ClientModel::clientName() const
 
 QString ClientModel::formatClientStartupTime() const
 {
+#if QT_VERSION < 0x050800
     return QDateTime::fromTime_t(nClientStartupTime).toString();
+#else
+    return QDateTime::fromSecsSinceEpoch(nClientStartupTime).toString();
+#endif
 }
 
 // Handlers for core signals

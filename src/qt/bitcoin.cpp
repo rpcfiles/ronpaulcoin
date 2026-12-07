@@ -91,7 +91,7 @@ static void InitMessage(const std::string &message)
 {
     if(splashref)
     {
-        splashref->showMessage(QString::fromStdString(message), Qt::AlignBottom|Qt::AlignHCenter, QColor(55,55,55));
+        splashref->showMessage(QString::fromStdString(message), Qt::AlignBottom|Qt::AlignHCenter, QColor(235,235,235));
         qApp->processEvents();
     }
     printf("init message: %s\n", message.c_str());
@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
     // Application identification (must be set before OptionsModel is initialized,
     // as it is used to locate QSettings)
     QApplication::setOrganizationName("RonPaulCoin");
-    QApplication::setOrganizationDomain("ronpaulcoin.org");
+    QApplication::setOrganizationDomain("realtrueog.com");
     if(GetBoolArg("-testnet")) // Separate UI settings for testnet
         QApplication::setApplicationName("RonPaulCoin-Qt-testnet");
     else
@@ -213,7 +213,7 @@ int main(int argc, char *argv[])
     }
 #endif
 
-    SplashScreen splash(QPixmap(), 0);
+    SplashScreen splash;
     if (GetBoolArg("-splash", true) && !GetBoolArg("-min"))
     {
         splash.show();

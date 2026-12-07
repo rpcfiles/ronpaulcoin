@@ -21,37 +21,37 @@ USE_UPNP:=-
 USE_IPV6:=1
 
 DEPSDIR?=/usr/local
-BOOST_SUFFIX?=-mgw48-mt-s-1_54
+BOOST_SUFFIX?=-mt
 
 INCLUDEPATHS= \
  -I"$(CURDIR)" \
- -I"c:/deps/boost_1_54_0" \
- -I"c:/deps/db-4.8.30.NC/build_unix" \
- -I"c:/deps/openssl-1.0.1e/include"
+ -I"$(CURDIR)/leveldb/include" \
+ -I"$(CURDIR)/leveldb/helpers" \
+ -I"$(CURDIR)/../deps/bdb48/include" \
+ -I"$(CURDIR)/../deps/include" \
+ -I"H:/Qt/Tools/mingw1310_64/opt/include"
  
 LIBPATHS= \
  -L"$(CURDIR)/leveldb" \
- -L"c:/deps/boost_1_54_0/stage/lib" \
- -L"c:/deps/db-4.8.30.NC/build_unix" \
- -L"c:/deps/openssl-1.0.1e"
+ -L"$(CURDIR)/../deps/bdb48/lib" \
+ -L"$(CURDIR)/../deps/lib" \
+ -L"H:/Qt/Tools/mingw1310_64/opt/lib"
 
 LIBS= \
  -l leveldb \
  -l memenv \
- -l boost_system$(BOOST_SUFFIX) \
  -l boost_filesystem$(BOOST_SUFFIX) \
  -l boost_program_options$(BOOST_SUFFIX) \
  -l boost_thread$(BOOST_SUFFIX) \
  -l boost_chrono$(BOOST_SUFFIX) \
- -l db_cxx \
+ -l db_cxx-4.8 \
  -l ssl \
  -l crypto
 
 DEFS=-D_MT -DWIN32 -D_WINDOWS -DBOOST_THREAD_USE_LIB -DBOOST_SPIRIT_THREADSAFE
 DEBUGFLAGS=-g
 CFLAGS=-std=c++17 -mthreads -O2 -w -Wall -Wextra -Wformat -Wformat-security -Wno-unused-parameter $(DEBUGFLAGS) $(DEFS) $(INCLUDEPATHS)
-# enable: ASLR, DEP and large address aware
-LDFLAGS=-Wl,--dynamicbase -Wl,--nxcompat -Wl,--large-address-aware
+LDFLAGS=-Wl,--dynamicbase -Wl,--nxcompat -static-libgcc -static-libstdc++
 
 TESTDEFS = -DTEST_DATA_DIR=$(abspath test/data)
 

@@ -1,34 +1,49 @@
+# Executables and libraries
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+src/ronpaulcoind
+src/ronpaulcoin-qt
+ronpaulcoind
+ronpaulcoin-qt
 src/*.exe
-src/litecoin
-src/litecoind
-src/test_litecoin
+
+# Build directories and outputs
+build/
+release/
+deps/
+obj/
+*.o
+*.obj
+*.res
+*.qm
+*.qrc_*.cpp
+qrc_*.cpp
+.qmake.stash
+Makefile
+Makefile.Debug
+Makefile.Release
+Makefile.test
+object_script.*
+
+# Editor and OS files
 .*.swp
 *.*~*
 *.bak
 *.rej
 *.orig
-*.o
 *.patch
-.litecoin
-
-# Compilation and Qt preprocessor part
-*.qm
-Makefile
-litecoin-qt
-Litecoin-Qt.app
-
-# Unit-tests
-Makefile.test
-litecoin-qt_test
-
-# Resources cpp
-qrc_*.cpp
-
-# Qt creator
 *.pro.user
-
-# Mac specific
 .DS_Store
-build
+Thumbs.db
 
-!src/leveldb-*/Makefile
+# Database logs and temporary test data
+database/
+db.log
+peers.dat.*
+banlist.dat
+
+# Exceptions
+!src/leveldb/Makefile

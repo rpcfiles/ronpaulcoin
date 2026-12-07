@@ -36,13 +36,16 @@ namespace Checkpoints
     static MapCheckpoints mapCheckpoints =
         boost::assign::map_list_of
         (  10000, uint256("0xd675420779ce0e4f96199e2378fd6be4a671869a379aab9bf2d1ddda995c4afe"))
+        (2226936, uint256("0x493f000ff00a4758c7ebd84625be78ce325b62088b0cb88c1ec4d0f773e00a47"))
+        (2230000, uint256("0x162eb84df6c78cb4831d6c14fd86ea8089f15a490cdbea4f7bf497ba594701bb"))
+        (2231100, uint256("0x995af506abece7afd48265438ac9ec9240a6e945a6784a3503cf00811068c13e"))
         ;
     static const CCheckpointData data = {
         &mapCheckpoints,
-        1389093420, // * UNIX timestamp of last checkpoint block
-        10000,    // * total number of transactions between genesis and last checkpoint
+        1794004777, // * UNIX timestamp of last checkpoint block (2026-11-06 22:39:37 UTC)
+        2457865,    // * total number of transactions between genesis and last checkpoint
                     //   (the tx=... number in the SetBestChain debug.log lines)
-        8000.0     // * estimated number of transactions per day after checkpoint
+        600.0      // * estimated number of transactions per day after checkpoint
     };
 
     static MapCheckpoints mapCheckpointsTestnet = 
