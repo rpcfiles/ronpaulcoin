@@ -1262,8 +1262,7 @@ static const char *strTestNetDNSSeed[][2] = {
 // Reliable hardcoded seed nodes
 static const char *strHardcodedSeeds[] = {
     "23.94.111.150:9027",
-    "91.206.16.214:9027",
-    "85.19.25.38:9027",
+    "seed.realtrueog.com:9027",
     "realtrueog.com:9027"
 };
 
@@ -1306,13 +1305,11 @@ void ThreadDNSAddressSeed()
     printf("%d addresses found from DNS seeds\n", found);
 }
 
-// 23.94.111.150:9027, 91.206.16.214:9027, 85.19.25.38:9027
-// Little-endian packed IPv4 addresses
+// 23.94.111.150:9027 (realtrueog.com VPS)
+// Little-endian packed IPv4 address
 unsigned int pnSeed[] =
 {
     0x966f5e17, // 23.94.111.150 (realtrueog.com VPS)
-    0xd610ce5b, // 91.206.16.214
-    0x26191355, // 85.19.25.38
 };
 
 void DumpAddresses()

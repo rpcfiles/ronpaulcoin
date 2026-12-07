@@ -23,7 +23,7 @@ Version `0.8.7.0` is a comprehensive modernization of the classic `0.8.6.2` code
 
 1. **Purged Dead 2013 Litecoin Nodes & Added Live Seeders (`src/net.cpp`)**
    - Removed all defunct 2013/2014 Litecoin DNS seeders (`litecointools.com`, `weminemnc.com`, etc.) and obsolete hardcoded Litecoin fallback IPs that previously wasted node sockets and bandwidth.
-   - Configured `seed.realtrueog.com` and `realtrueog.com` (`23.94.111.150:9027`) as the primary DNS seeders alongside verified live fallback nodes (`23.94.111.150:9027`, `91.206.16.214:9027`, `85.19.25.38:9027`) for instant out-of-the-box peer discovery.
+   - Configured `seed.realtrueog.com` and `realtrueog.com` (`23.94.111.150:9027`) as the primary DNS seeders and fallback node for instant out-of-the-box peer discovery.
 
 2. **Native 64-Bit Architecture & Modern C++17 / OpenSSL 1.1+ Support**
    - Upgraded from legacy 32-bit (x86) to native 64-bit (`x86_64`), eliminating the 2 GB virtual memory ceiling and out-of-memory crashes during blockchain sync or reindexing.
@@ -34,7 +34,7 @@ Version `0.8.7.0` is a comprehensive modernization of the classic `0.8.6.2` code
    - Drastically accelerates initial block download (skipping redundant historical signature verification prior to the checkpoint), fixes GUI sync progress percentage estimates, and protects the chain against deep historical reorganization attacks.
 
 4. **LevelDB Scaling & Automatic Berkeley DB Log Purging (`src/db.cpp`, `src/leveldb.h`)**
-   - Increased default LevelDB cache from 25 MB to 100 MB (up to 500 MB max) with 256 open file descriptors for faster disk I/O.
+   - Increased default LevelDB cache (`-dbcache`) from 25 MB to 256 MB with 256 open file descriptors for faster disk I/O and chain verification.
    - Enabled `DB_LOG_AUTO_REMOVE` and live runtime `DB_ARCH_REMOVE` log archiving so 24/7 nodes and desktop wallets automatically purge old `database/log.*` files instead of accumulating gigabytes of disk clutter.
 
 5. **Retired Legacy Alert System & Security Hardening (`src/alert.cpp`, `src/script.cpp`)**

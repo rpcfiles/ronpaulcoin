@@ -778,6 +778,10 @@ int CWallet::ScanForWalletTransactions(CBlockIndex* pindexStart, bool fUpdate)
     CBlockIndex* pindex = pindexStart;
     {
         LOCK(cs_wallet);
+        int nStartHeight = pindexStart ? pindexStart->nHeight : 0;
+        int nTotalBlocks = (pindexBest && pindexBest->nHeight > nStartHeight) ? (pindexBest->nHeight - nStartHeight) : 0;
+        int nLastProgress = -1;
+        int64 nLastReport = GetTimeMillis();
         while (pindex)
         {
             CBlock block;
@@ -786,6 +790,18 @@ int CWallet::ScanForWalletTransactions(CBlockIndex* pindexStart, bool fUpdate)
             {
                 if (AddToWalletIfInvolvingMe(tx.GetHash(), tx, &block, fUpdate))
                     ret++;
+            }
+            if (nTotalBlocks > 0)
+            {
+                int nProgress = (int)(((int64)(pindex->nHeight - nStartHeight) * 100) / nTotalBlocks);
+                if (nProgress > 100) nProgress = 100;
+                int64 nNow = GetTimeMillis();
+                if (nProgress != nLastProgress && (nNow - nLastReport >= 500 || nProgress == 100))
+                {
+                    uiInterface.InitMessage(strprintf("%s %d%%", _("Rescanning...").c_str(), nProgress));
+                    nLastProgress = nProgress;
+                    nLastReport = nNow;
+                }
             }
             pindex = pindex->pnext;
         }
