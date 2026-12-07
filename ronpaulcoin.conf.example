@@ -1,0 +1,39 @@
+# RonPaulCoin Core (v0.8.7.0) Sample Configuration File
+# =====================================================
+# NOTE: No ronpaulcoin.conf file is required to run RonPaulCoin v0.8.7.0!
+# Both ronpaulcoin-qt and ronpaulcoind connect to the live network and sync
+# automatically out of the box using built-in RonPaulCoin DNS seeds
+# (seed.realtrueog.com, realtrueog.com) and fallback node (23.94.111.150:9027).
+#
+# To customize settings, copy this file to your data directory as:
+#   Windows: %APPDATA%\RonPaulCoin\ronpaulcoin.conf
+#   Linux:   ~/.ronpaulcoin/ronpaulcoin.conf
+# and uncomment only the options you need.
+
+# --- Network & Peer Connectivity ---
+# Default P2P port is 9027. Uncomment to accept inbound peer connections:
+# listen=1
+# port=9027
+# maxconnections=80
+
+# Optional persistent peers (use addnode=, NOT connect=, so normal peer
+# discovery and inbound connections remain active):
+# addnode=realtrueog.com:9027
+# addnode=seed.realtrueog.com:9027
+# addnode=23.94.111.150:9027
+
+# --- Performance & Database Cache ---
+# Default LevelDB cache is 256 MB for fast chain verification on modern systems.
+# Lower to 25 MB on low-RAM (512 MB - 1 GB) VPS nodes:
+# dbcache=256
+# dbcache=25
+
+# --- Local JSON-RPC Server ---
+# Default RPC port is 9026 (testnet: 19026).
+# Note: ronpaulcoind auto-generates a random rpcuser/rpcpassword on first run
+# if none is set. Uncomment and set a strong unique password if configuring manually:
+# server=1
+# rpcport=9026
+# rpcallowip=127.0.0.1
+# rpcuser=ronpaulcoinrpc
+# rpcpassword=CHANGE_ME_TO_A_LONG_RANDOM_PASSWORD

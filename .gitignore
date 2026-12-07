@@ -13,6 +13,8 @@ src/*.exe
 # Build directories and outputs
 build/
 release/
+release-linux/
+release-github/
 deps/
 obj/
 *.o
