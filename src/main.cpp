@@ -1189,11 +1189,12 @@ unsigned int static GetNextWorkRequired(const CBlockIndex* pindexLast, const CBl
 
     // Difficulty change Fork
     int nDiffFork = 13650;
+    int64 nCurTargetTimespan = nTargetTimespan;
     if((nHeight >= nDiffFork) || (fTestNet && (nHeight >= 2016)))
-      nTargetTimespan = (1 * 24 * 60 * 60) / 15; // 1/15 days = 5,760
+      nCurTargetTimespan = (1 * 24 * 60 * 60) / 15; // 1/15 days = 5,760
 
     // 720 blocks initial, 48 after diff fork
-    int nInterval = nTargetTimespan / nTargetSpacing;
+    int nInterval = nCurTargetTimespan / nTargetSpacing;
 
     bool fHardFork = (nHeight == nDiffFork);
     if(fTestNet)
@@ -1236,25 +1237,25 @@ unsigned int static GetNextWorkRequired(const CBlockIndex* pindexLast, const CBl
     printf("  nActualTimespan = %"PRI64d"  before bounds\n", nActualTimespan);
 
     // The initial settings
-    int nActualTimespanMax = nTargetTimespan*4; // 86,400 * 4 = 345600
-    int nActualTimespanMin = nTargetTimespan/16; // 86,400 / 16 = 5400
+    int nActualTimespanMax = nCurTargetTimespan*4; // 86,400 * 4 = 345600
+    int nActualTimespanMin = nCurTargetTimespan/16; // 86,400 / 16 = 5400
 
     // The first inherited fork
     if(nHeight > 5000) {
-       nActualTimespanMax = nTargetTimespan*4; // 86,400 * 4 = 345600
-       nActualTimespanMin = nTargetTimespan/8; // 86,400 / 8 = 10800
+       nActualTimespanMax = nCurTargetTimespan*4; // 86,400 * 4 = 345600
+       nActualTimespanMin = nCurTargetTimespan/8; // 86,400 / 8 = 10800
     }
 
     // The second inherited fork
     if(nHeight > 10000) {
-       nActualTimespanMax = nTargetTimespan*4; // 86,400 * 4 = 345600
-       nActualTimespanMin = nTargetTimespan/4; // 86,400 / 4 = 21600
+       nActualTimespanMax = nCurTargetTimespan*4; // 86,400 * 4 = 345600
+       nActualTimespanMin = nCurTargetTimespan/4; // 86,400 / 4 = 21600
     }
 
     // Our fork 11% change
     if ((nHeight >= nDiffFork) || (fTestNet && (nHeight >=2016 ))) {
-        nActualTimespanMax = nTargetTimespan*10/9;  //5760 * 10 / 9 = 6400
-        nActualTimespanMin = nTargetTimespan*9/10;  //5760 * 9 / 10 = 5184
+        nActualTimespanMax = nCurTargetTimespan*10/9;  //5760 * 10 / 9 = 6400
+        nActualTimespanMin = nCurTargetTimespan*9/10;  //5760 * 9 / 10 = 5184
     }
 
     if(nActualTimespan < nActualTimespanMin) nActualTimespan = nActualTimespanMin;
@@ -1262,13 +1263,13 @@ unsigned int static GetNextWorkRequired(const CBlockIndex* pindexLast, const CBl
 
 
     printf("RETARGET: nActualTimespan = %"PRI64d" after bounds\n", nActualTimespan);
-    printf("RETARGET: nTargetTimespan = %"PRI64d", nTargetTimespan/nActualTimespan = %.4f\n", nTargetTimespan, (float) nTargetTimespan/nActualTimespan);
+    printf("RETARGET: nTargetTimespan = %"PRI64d", nTargetTimespan/nActualTimespan = %.4f\n", nCurTargetTimespan, (float) nCurTargetTimespan/nActualTimespan);
 
     // Retarget
     CBigNum bnNew;
     bnNew.SetCompact(pindexLast->nBits);
     bnNew *= nActualTimespan;
-    bnNew /= nTargetTimespan;
+    bnNew /= nCurTargetTimespan;
 
 
     if (bnNew > bnProofOfWorkLimit)
@@ -1277,7 +1278,7 @@ unsigned int static GetNextWorkRequired(const CBlockIndex* pindexLast, const CBl
 
     /// debug print
     printf("GetNextWorkRequired RETARGET\n");
-    printf("nTargetTimespan = %"PRI64d"    nActualTimespan = %"PRI64d"\n", nTargetTimespan, nActualTimespan);
+    printf("nTargetTimespan = %"PRI64d"    nActualTimespan = %"PRI64d"\n", nCurTargetTimespan, nActualTimespan);
     printf("Before: %08x  %s\n", pindexLast->nBits, CBigNum().SetCompact(pindexLast->nBits).getuint256().ToString().c_str());
     printf("After:  %08x  %s\n", bnNew.GetCompact(), bnNew.getuint256().ToString().c_str());
 

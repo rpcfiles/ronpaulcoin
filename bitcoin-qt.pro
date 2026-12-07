@@ -1,13 +1,13 @@
 TEMPLATE = app
 TARGET = ronpaulcoin-qt
 macx:TARGET = "RonPaulCoin-Qt"
-VERSION = 0.8.6.1
+VERSION = 0.8.7.0
 INCLUDEPATH += src src/json src/qt
 QT += core gui network
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 DEFINES += QT_GUI BOOST_THREAD_USE_LIB BOOST_SPIRIT_THREADSAFE
 CONFIG += no_include_pwd
-CONFIG += thread
+CONFIG += thread c++17
 
 # for boost 1.37, add -mt to the boost libraries
 # use: qmake BOOST_LIB_SUFFIX=-mt
@@ -335,8 +335,10 @@ QMAKE_EXTRA_COMPILERS += gccsse2
 SOURCES_SSE2 += src/scrypt-sse2.cpp
 }
 
-# Todo: Remove this line when switching to Qt5, as that option was removed
-CODECFORTR = UTF-8
+# CODECFORTR was removed in Qt5
+lessThan(QT_MAJOR_VERSION, 5) {
+    CODECFORTR = UTF-8
+}
 
 # for lrelease/lupdate
 # also add new translations to src/qt/bitcoin.qrc under translations/

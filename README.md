@@ -71,3 +71,14 @@ Unit tests for the GUI code are in `src/qt/test/`. To compile and run them:
     make -f Makefile.test
     ./ronpaulcoin-qt_test
 
+Upgraded Wallet (v0.8.7.0)
+--------------------------
+This modernized version preserves 100% of RonPaulCoin's historic consensus,
+emissions, and chain rules while upgrading performance, stability, and toolchain compatibility:
+- **Active Seed Nodes**: Integrated live seeds including `realtrueog.com` (`23.94.111.150:9027`), `91.206.16.214:9027`, and `85.19.25.38:9027`.
+- **Modern Compiler & Dependency Support**: Built with `-std=c++17`, supporting OpenSSL 1.1+/3.0 (opaque BIGNUM encapsulation) and modern Boost/Qt.
+- **LevelDB & Cache Scaling**: Default database cache increased from 25 MB to 100 MB, with 256 open file descriptors for faster sync and reindexing.
+- **Security Hardening**: Enforced canonical Low-S signatures on newly created transactions to eliminate third-party malleability; fixed RPC amount validation cap; disabled centralized broadcast sync-checkpoint overrides by default (`checkpointenforce=0`).
+- **Consensus Bug Fixes**: Isolated `nTargetTimespan` in `GetNextWorkRequired` to prevent global state mutation during chain re-evaluations.
+
+

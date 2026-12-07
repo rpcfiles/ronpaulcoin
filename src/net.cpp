@@ -1192,13 +1192,20 @@ void MapPort(bool)
 // The first name is used as information source for addrman.
 // The second name should resolve to a list of seed addresses.
 static const char *strMainNetDNSSeed[][2] = {
-    {"ronpaulcoin.nl", "dnsseed.ronpaulcoin.nl"},
+    {"realtrueog.com", "realtrueog.com"},
     {NULL, NULL}
 };
 
 static const char *strTestNetDNSSeed[][2] = {
-    {"ronpaulcoin.nl", "testnet-seed.ronpaulcoin.nl"},
     {NULL, NULL}
+};
+
+// Reliable hardcoded seed nodes
+static const char *strHardcodedSeeds[] = {
+    "23.94.111.150:9027",
+    "91.206.16.214:9027",
+    "85.19.25.38:9027",
+    "realtrueog.com:9027"
 };
 
 void ThreadDNSAddressSeed()
@@ -1230,23 +1237,23 @@ void ThreadDNSAddressSeed()
         }
     }
 
+    // Add reliable fallback seeds directly to one-shots on startup
+    if (!fTestNet) {
+        for (unsigned int i = 0; i < ARRAYLEN(strHardcodedSeeds); i++) {
+            AddOneShot(strHardcodedSeeds[i]);
+        }
+    }
+
     printf("%d addresses found from DNS seeds\n", found);
 }
 
-
-
-
-
-
-
-
-
-
-
-
+// 23.94.111.150:9027, 91.206.16.214:9027, 85.19.25.38:9027
+// Little-endian packed IPv4 addresses
 unsigned int pnSeed[] =
 {
-    0x5b798fae, 0x551199f8, 0x25bb330f
+    0x966f5e17, // 23.94.111.150 (realtrueog.com VPS)
+    0xd610ce5b, // 91.206.16.214
+    0x26191355, // 85.19.25.38
 };
 
 void DumpAddresses()
