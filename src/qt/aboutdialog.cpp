@@ -6,10 +6,6 @@
 
 #include <QPixmap>
 
-// Copyright year (2009-this)
-// Todo: update this when changing our copyright comments in the source
-const int ABOUTDIALOG_COPYRIGHT_YEAR = COPYRIGHT_YEAR;
-
 AboutDialog::AboutDialog(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::AboutDialog)
@@ -24,8 +20,12 @@ AboutDialog::AboutDialog(QWidget *parent) :
         ui->label_4->setMinimumSize(aboutPix.size());
     }
 
-    // Set current copyright year
-    ui->copyrightLabel->setText(tr("Copyright") + QString(" &copy; 2009-%1 ").arg(COPYRIGHT_YEAR) + tr("The Bitcoin developers") + QString("<br>") + tr("Copyright &copy; 2013-2026 The Original RonPaulCoin Developers"));
+    // Frozen legacy copyrights + 2026 maintenance attribution
+    ui->copyrightLabel->setText(
+        tr("Copyright") + QString(" &copy; 2009-2014 ") + tr("The Bitcoin developers") + QString("<br>") +
+        tr("Copyright") + QString(" &copy; 2013-2014 ") + tr("The RonPaulCoin developers") + QString("<br>") +
+        tr("Copyright") + QString(" &copy; 2026 realtrueog.com (RPCFiles)")
+    );
 
     adjustSize();
 }

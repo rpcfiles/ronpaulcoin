@@ -192,17 +192,24 @@ bool AppInit(int argc, char* argv[])
         }
         ReadConfigFile(mapArgs, mapMultiArgs);
 
-        if (mapArgs.count("-?") || mapArgs.count("--help"))
+        if (mapArgs.count("-?") || mapArgs.count("--help") || mapArgs.count("-version"))
         {
-            // First part of help message is specific to bitcoind / RPC client
-            std::string strUsage = _("RonPaulCoin version") + " " + FormatFullVersion() + "\n\n" +
-                _("Usage:") + "\n" +
-                  "  ronpaulcoind [options]                     " + "\n" +
-                  "  ronpaulcoind [options] <command> [params]  " + _("Send command to -server or ronpaulcoind") + "\n" +
-                  "  ronpaulcoind [options] help                " + _("List commands") + "\n" +
-                  "  ronpaulcoind [options] help <command>      " + _("Get help for a command") + "\n";
+            // First part of help/version message is specific to ronpaulcoind / RPC client
+            std::string strUsage = _("RonPaulCoin version") + " " + FormatFullVersion() + "\n" +
+                "Copyright (c) 2009-2014 The Bitcoin developers\n"
+                "Copyright (c) 2013-2014 The RonPaulCoin developers\n"
+                "Copyright (c) 2026 realtrueog.com (RPCFiles)\n";
 
-            strUsage += "\n" + HelpMessage();
+            if (!mapArgs.count("-version"))
+            {
+                strUsage += "\n" + _("Usage:") + "\n" +
+                      "  ronpaulcoind [options]                     " + "\n" +
+                      "  ronpaulcoind [options] <command> [params]  " + _("Send command to -server or ronpaulcoind") + "\n" +
+                      "  ronpaulcoind [options] help                " + _("List commands") + "\n" +
+                      "  ronpaulcoind [options] help <command>      " + _("Get help for a command") + "\n";
+
+                strUsage += "\n" + HelpMessage();
+            }
 
             fprintf(stdout, "%s", strUsage.c_str());
             return false;

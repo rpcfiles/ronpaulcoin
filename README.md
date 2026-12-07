@@ -3,9 +3,9 @@
 **GitHub:** [https://github.com/rpcfiles/ronpaulcoin](https://github.com/rpcfiles/ronpaulcoin)  
 **Live Node & Explorer:** [https://realtrueog.com](https://realtrueog.com)
 
-Copyright (c) 2009-2026 The Bitcoin Developers  
-Copyright (c) 2013-2014 The Original RonPaulCoin Developers (colinistheman, onaboat, Tranz, Dajackal)  
-Copyright (c) 2014-2026 RonPaulCoin Lead Maintainer & Developer (renmore)
+Copyright (c) 2009-2014 The Bitcoin developers  
+Copyright (c) 2013-2014 The RonPaulCoin developers (colinistheman, onaboat, Tranz, Dajackal)  
+Copyright (c) 2026 realtrueog.com (RPCFiles)
 
 ## What is RonPaulCoin?
 
